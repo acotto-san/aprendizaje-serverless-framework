@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+
+# Node.js
+node_modules/
+npm-debug.log
+
+# Serverless Framework
+.serverless/
+.build/
+.requirements/
+requirements.zip
+
+# IDEs
+# .vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Environment variables
+.env

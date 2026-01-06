@@ -1,0 +1,54 @@
+# serverless.yml
+# THIS IS THE "BLUEPRINT" OF YOUR INFRASTRUCTURE.
+# Serverless Framework reads this and creates the AWS resources for you.
+
+service: serverless-learning # Name of your project in the cloud.
+
+frameworkVersion: '3' # Version of the Serverless tool we use.
+
+# PROVIDER: Here we define "The Cloud"
+provider:
+  name: aws                # We are going to use Amazon Web Services
+  runtime: python3.9       # The environment where your code will run (Python 3.9)
+  region: us-east-1        # The physical location of the server (Virginia, USA)
+  
+  # IAM (Identity and Access Management): PERMISSIONS
+  # By default, a Lambda cannot touch anything. Here we give it permission.
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - s3:PutObject # Permission to save files
+          Resource: "*"    # In any S3 Bucket (Only for example, be specific in prod)
+
+# FUNCTIONS: Here you register your Python functions
+functions:
+  save_data:               # Logical name of the function in Serverless
+    handler: src.handlers.save_timestamp # PATH: folder.file.python_function
+    description: "A simple function that simulates saving data to S3"
+    events:                # WHAT WAKES UP THIS FUNCTION?
+      - http:              # In this case, an HTTP request (API Gateway)
+          path: /save
+          method: post
+
+# PLUGINS: Extra tools for Serverless
+plugins:
+  - serverless-python-requirements
+  - serverless-localstack
+
+# CUSTOM: Extra configuration for plugins
+custom:
+  localstack:
+    stages:
+      - local
+    host: http://127.0.0.1 # LocalStack IP
+    edgePort: 4566
+    autostart: false       # We will start it ourselves with docker-compose
+    lambda:
+      # Enables Hot Reloading (If you change python, no need to re-deploy)
+      mountCode: true
+
+  pythonRequirements:
+    dockerizePip: non-linux
+    pythonBin: ./.venv/bin/python
